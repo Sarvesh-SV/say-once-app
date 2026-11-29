@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1f2937;
+    background-color: #f8fafd;
+  }
+}
+
+/* Gemini-style airy radial blue aura canvas */
+.gemini-canvas-bg {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(ellipse 68% 58% at 50% 58%, rgba(194, 221, 255, 0.72) 0%, rgba(226, 238, 255, 0.48) 38%, rgba(248, 251, 255, 0.85) 70%, #ffffff 100%),
+    radial-gradient(circle at 82% 86%, rgba(211, 227, 253, 0.35) 0%, transparent 45%);
+}
+
+/* Glossy 3D blue microphone orb */
+.gemini-mic-orb {
+  background: radial-gradient(circle at 32% 26%, #93c5fd 0%, #3b82f6 34%, #1d4ed8 76%, #1e3a8a 100%);
+  box-shadow:
+    0 14px 32px -6px rgba(29, 78, 216, 0.48),
+    0 4px 12px rgba(37, 99, 235, 0.28),
+    inset 0 2px 5px rgba(255, 255, 255, 0.5),
+    inset 0 -4px 8px rgba(15, 23, 42, 0.25);
+}
+
+.gemini-mic-orb:hover:not(:disabled) {
+  background: radial-gradient(circle at 32% 26%, #bfdbfe 0%, #3b82f6 32%, #1d4ed8 72%, #1e40af 100%);
+  box-shadow:
+    0 18px 36px -6px rgba(29, 78, 216, 0.56),
+    0 6px 16px rgba(37, 99, 235, 0.32),
+    inset 0 2px 6px rgba(255, 255, 255, 0.58),
+    inset 0 -4px 8px rgba(15, 23, 42, 0.25);
+}
+
+.gemini-mic-orb-recording {
+  background: radial-gradient(circle at 32% 26%, #fca5a5 0%, #ef4444 38%, #dc2626 78%, #991b1b 100%);
+  box-shadow:
+    0 0 0 8px rgba(239, 68, 68, 0.16),
+    0 14px 30px -4px rgba(220, 38, 38, 0.45),
+    inset 0 2px 5px rgba(255, 255, 255, 0.45);
+}
+
+/* Subtle custom scrollbar for sidebar and feed */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}

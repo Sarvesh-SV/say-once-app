@@ -1,0 +1,10 @@
+{
+  "name": "SayOnceKirana Billing",
+  "short_name": "SayOnceKirana",
+  "description": "Voice-first billing assistant for Indian kirana shops",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafd",
+  "theme_color": "#1a73e8",
+  "icons": []
+}
