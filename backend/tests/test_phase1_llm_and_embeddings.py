@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import json
+import logging
 from types import SimpleNamespace
+from fastapi.testclient import TestClient
 import pytest
 from pydantic import ValidationError
 
 from app.config import Settings
 from app.embeddings import DeterministicHashEmbeddingProvider, EmbeddingProvider
 from app.llm import MockLLMClient, OpenAICompatibleLLMClient
+from app.main import create_app
 from app.providers import create_embedding_provider, create_llm_client
 from app.schemas import (
     ClassifyContext,
@@ -151,7 +154,36 @@ def test_deterministic_embedding_provider_similarity():
     assert sim_close > sim_far
 
 
-def test_provider_factories_default_to_mock():
+def test_provider_factories_default_to_mock(caplog):
     cfg = Settings(llm_provider="mock", embedding_provider="mock")
-    assert isinstance(create_llm_client(cfg), MockLLMClient)
+    with caplog.at_level(logging.ERROR):
+        assert isinstance(create_llm_client(cfg), MockLLMClient)
+    errors = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert any("LLM_API_KEY" in r.message for r in errors)
     assert isinstance(create_embedding_provider(cfg), DeterministicHashEmbeddingProvider)
+
+
+@pytest.mark.parametrize("provider", ["mock", "openai"])
+@pytest.mark.parametrize("api_key", ["", "   "])
+def test_create_llm_client_logs_error_when_api_key_missing(caplog, provider, api_key):
+    cfg = Settings(llm_provider=provider, llm_api_key=api_key)
+    with caplog.at_level(logging.ERROR):
+        client = create_llm_client(cfg)
+    assert isinstance(client, MockLLMClient)
+    errors = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert len(errors) == 1
+    assert "LLM_API_KEY" in errors[0].message
+
+
+def test_app_startup_logs_error_when_api_key_missing(caplog):
+    cfg = Settings(
+        database_path=":memory:",
+        jwt_secret="test-secret-key-at-least-32-chars-long",
+        llm_provider="mock",
+        llm_api_key="",
+    )
+    with caplog.at_level(logging.ERROR):
+        with TestClient(create_app(cfg)):
+            pass
+    errors = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert any("LLM_API_KEY" in r.message for r in errors)

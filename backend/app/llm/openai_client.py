@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import re
 from typing import Any, Sequence, TypedDict
 
 from openai import OpenAI
+
+logger = logging.getLogger(__name__)
 
 
 class _ReactState(TypedDict):
@@ -116,6 +119,8 @@ class OpenAICompatibleLLMClient(LLMClient):
         self._base_url = base_url
         self._model = model
         self._timeout = timeout
+        if not api_key or not api_key.strip():
+            logger.error("OpenAICompatibleLLMClient initialized without an API key.")
         self._client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout)
 
     def classify(self, inp: ClassifyInput) -> ClassifyOutput:

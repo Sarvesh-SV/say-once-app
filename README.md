@@ -78,6 +78,13 @@ LLM_MODEL=gemini-flash-lite-latest
 ```
 Leave `LLM_PROVIDER=mock` (or skip creating `.env`) to run completely offline with no API key.
 
+> **Missing API key log:** If `LLM_API_KEY` is not configured (empty or omitted), the backend falls back to `MockLLMClient` and logs an error in the backend logs (`docker compose logs backend`) on startup:
+> ```text
+> ERROR:     app.providers - LLM_API_KEY is not provided (LLM_PROVIDER='mock'); falling back to MockLLMClient.
+> ```
+>
+> **What is `MockLLMClient`?** `MockLLMClient` is a deterministic, rule-based offline client used for tests and API-key-free demos. It can parse structured **text** billing commands (e.g. `"1 kg chana dal aur aadha kilo cheeni"`), inline prices, bill edits (`remove`, `set/change qty`, `set/change price`), answers to open questions, post-confirm payment/credit intents, Hindi/English question phrasing, and offline manage commands. However, it **cannot transcribe audio** (voice recordings return `unclear`) or understand arbitrary natural language — set `LLM_PROVIDER=openai` with a valid `LLM_API_KEY` for voice input and full LLM support.
+
 ### 2. Build & Start Services
 ```bash
 docker compose up -d --build
