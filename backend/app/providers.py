@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 from app.config import Settings, get_settings
 from app.embeddings import (
     BgeM3EmbeddingProvider,
@@ -8,15 +10,31 @@ from app.embeddings import (
 )
 from app.llm import LLMClient, MockLLMClient, OpenAICompatibleLLMClient
 
+logger = logging.getLogger(__name__)
+
 
 def create_llm_client(settings: Settings | None = None) -> LLMClient:
     cfg = settings or get_settings()
-    if cfg.llm_provider == "openai" and cfg.llm_api_key:
+    api_key = cfg.llm_api_key.strip()
+    if not api_key:
+        logger.error(
+            "LLM_API_KEY is not provided (LLM_PROVIDER=%r); falling back to MockLLMClient.",
+            cfg.llm_provider,
+        )
+        return MockLLMClient()
+
+    if cfg.llm_provider == "openai":
         return OpenAICompatibleLLMClient(
-            api_key=cfg.llm_api_key,
+            api_key=api_key,
             base_url=cfg.llm_base_url,
             model=cfg.llm_model,
             timeout=cfg.llm_timeout_seconds,
+        )
+
+    if cfg.llm_provider != "mock":
+        logger.error(
+            "Unsupported LLM_PROVIDER=%r; falling back to MockLLMClient.",
+            cfg.llm_provider,
         )
     return MockLLMClient()
 
