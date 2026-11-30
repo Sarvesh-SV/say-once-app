@@ -10,6 +10,54 @@ Voice-first billing and inventory assistant for Indian kirana shops. Speak in Hi
   - **Free-tier Gemini Audio (`LLM_PROVIDER=openai`)**: Google AI Studio (`gemini-flash-lite-latest` / `gemini-2.5-flash`) via OpenAI-compatible endpoint `https://generativelanguage.googleapis.com/v1beta/openai/`.
 - **Embeddings (`EmbeddingProvider`)**: `BAAI/bge-m3` (`EMBEDDING_PROVIDER=bge-m3`) or deterministic offline hash embeddings (`EMBEDDING_PROVIDER=mock`).
 
+## Workflow
+
+```mermaid
+flowchart TD
+    User["User: 16kHz WAV Audio / Text / UI Action"] --> Frontend["React PWA (Nginx :5173)"]
+    Frontend -->|"POST /api/turn or /api/turn/json"| API["FastAPI Backend (:8000)"]
+
+    API -->|"mode=manage + text"| ManageDirect["ManageAgentService (ReAct Tools)"]
+    ManageDirect -->|"update_item / delete_item"| ConfirmCard["Pending Confirmation Card"]
+    ManageDirect -->|"read / add / sales / customers"| Response["TurnResponse JSON"]
+    ConfirmCard --> Response
+
+    API -->|"BillingGraphService (LangGraph + SqliteSaver)"| Classify["classify: Multimodal LLM or UI Action"]
+
+    Classify -->|"new_bill"| AddItems["add_items"]
+    AddItems --> Resolve["resolve: Exact, Alias, Fuzzy & Embedding Match"]
+
+    Classify -->|"answer"| ApplyAnswers["apply_answers: Bind Rate / Match & Learn Alias"]
+    Classify -->|"edit"| ApplyEdits["apply_edits: Update / Remove Draft Lines"]
+
+    Resolve --> RouteMut{"Open Questions?"}
+    ApplyAnswers --> RouteMut
+    ApplyEdits --> RouteMut
+
+    RouteMut -->|"Yes"| Ask["ask: Batched phrase_questions"]
+    RouteMut -->|"No"| Present["present: Deterministic Totals + UPI QR"]
+
+    Classify -->|"confirm_blocked"| Ask
+    Classify -->|"confirm"| Commit["commit: Save Bill, Learn Aliases & Update Stock"]
+    Classify -->|"bill_pay"| BillPay["bill_pay: Mark Bill Paid"]
+    Classify -->|"add_to_credit"| AddCredit["add_to_credit: Record Customer Khata"]
+    Classify -->|"manage"| ManageNode["manage_agent: ManageAgentService"]
+    Classify -->|"cancel"| Cancel["cancel: Clear Draft"]
+    Classify -->|"unclear"| Clarify["clarify: Prompt Again"]
+
+    Ask --> Response
+    Present --> Response
+    Commit --> DB[("SQLite kirana.db - shop_id scoped")]
+    BillPay --> DB
+    AddCredit --> DB
+    Commit --> Response
+    BillPay --> Response
+    AddCredit --> Response
+    ManageNode --> Response
+    Cancel --> Response
+    Clarify --> Response
+```
+
 ---
 
 ## Quick Start (Docker Compose — Recommended)

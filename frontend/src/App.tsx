@@ -57,7 +57,13 @@ function formatBillDateLabel(isoString: string, lang: UiLang): string {
 }
 
 export function App() {
-  const [uiLang, setUiLang] = useState<UiLang>("en");
+  const [uiLang, setUiLang] = useState<UiLang>(() => {
+    try {
+      return localStorage.getItem("kiranavoice_ui_lang") === "hi" ? "hi" : "en";
+    } catch {
+      return "en";
+    }
+  });
   const [shop, setShop] = useState<Shop | null>(null);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [tab, setTab] = useState<AppTab>("chat");
@@ -84,7 +90,6 @@ export function App() {
       .then((res) => {
         setShop(res.shop);
         setUser(res.user);
-        setUiLang(res.shop.language === "hi" ? "hi" : "en");
       })
       .catch(() => {
         setStoredToken(null);
@@ -130,7 +135,16 @@ export function App() {
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
-  const toggleUiLang = () => setUiLang((prev) => (prev === "en" ? "hi" : "en"));
+  const toggleUiLang = () =>
+    setUiLang((prev) => {
+      const next = prev === "en" ? "hi" : "en";
+      try {
+        localStorage.setItem("kiranavoice_ui_lang", next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
 
   const togglePinBill = (billId: number) => {
     if (!shop) return;
@@ -185,7 +199,6 @@ export function App() {
         onAuth={(s, u) => {
           setShop(s);
           setUser(u);
-          setUiLang(s.language === "hi" ? "hi" : "en");
         }}
       />
     );

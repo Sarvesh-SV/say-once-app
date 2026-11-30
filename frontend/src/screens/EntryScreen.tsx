@@ -15,7 +15,7 @@ export const EntryScreen: React.FC<Props> = ({ uiLang, onToggleUiLang, onAuth })
   const [tab, setTab] = useState<"create" | "join" | "login">("create");
   const [shopName, setShopName] = useState("");
   const [city, setCity] = useState("");
-  const [language, setLanguage] = useState("hi");
+  const [language, setLanguage] = useState("en");
   const [upiId, setUpiId] = useState("");
   const [shopCode, setShopCode] = useState("");
   const [username, setUsername] = useState("");
@@ -136,8 +136,8 @@ export const EntryScreen: React.FC<Props> = ({ uiLang, onToggleUiLang, onAuth })
                     onChange={setLanguage}
                     ariaLabel={t(uiLang, "language")}
                     options={[
-                      { value: "hi", label: "Hindi (हिंदी)" },
                       { value: "en", label: "English" },
+                      { value: "hi", label: "Hindi (हिंदी)" },
                       { value: "mr", label: "Marathi (मराठी)" },
                       { value: "ta", label: "Tamil (தமிழ்)" },
                       { value: "te", label: "Telugu (తెలుగు)" },
